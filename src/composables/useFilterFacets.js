@@ -1,7 +1,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { fetchProducts } from '@/services/productService.js'
 import { formatCategoryLabel } from '@/data/listing.js'
-import { matchesProduct } from '@/utils/productFilters.js'
+import { matchesProduct, roundedRating } from '@/utils/productFilters.js'
 import { useListingQuery } from '@/composables/useListingQuery.js'
 
 const catalog = ref([])
@@ -82,7 +82,7 @@ export function useFilterFacets() {
     const products = pool('rating')
     return [5, 4, 3, 2, 1].map((stars) => ({
       stars,
-      count: products.filter((p) => Number(p.rating) >= stars).length,
+      count: products.filter((p) => roundedRating(p.rating) === stars).length,
     }))
   })
 

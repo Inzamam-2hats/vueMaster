@@ -2,6 +2,7 @@
 <script setup>
   import { computed } from 'vue'
   import {
+    DEFAULT_MIN_PRICE,
     DEFAULT_MAX_PRICE,
     formatCategoryLabel,
   } from '@/data/listing.js'
@@ -10,12 +11,13 @@
   const {
     categories,
     brands,
+    minPrice,
     maxPrice,
     minRating,
     inStockOnly,
     toggleCategory,
     toggleBrand,
-    setMaxPrice,
+    setPriceRange,
     toggleRating,
     toggleInStock,
     clearFilters,
@@ -40,18 +42,21 @@
       })
     }
 
-    if (maxPrice.value < DEFAULT_MAX_PRICE) {
+    if (
+      minPrice.value > DEFAULT_MIN_PRICE ||
+      maxPrice.value < DEFAULT_MAX_PRICE
+    ) {
       list.push({
-        key: 'maxPrice',
-        label: `Under $${maxPrice.value}`,
-        remove: () => setMaxPrice(DEFAULT_MAX_PRICE),
+        key: 'price',
+        label: `$${minPrice.value} - $${maxPrice.value}`,
+        remove: () => setPriceRange(DEFAULT_MIN_PRICE, DEFAULT_MAX_PRICE),
       })
     }
 
     if (minRating.value != null) {
       list.push({
         key: 'minRating',
-        label: `${minRating.value}+ stars`,
+        label: `${minRating.value} stars`,
         remove: () => toggleRating(minRating.value),
       })
     }

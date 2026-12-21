@@ -1,6 +1,7 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
+  DEFAULT_MIN_PRICE,
   DEFAULT_MAX_PRICE,
   toQueryArray,
 } from '@/data/listing.js'
@@ -15,6 +16,11 @@ export function useListingQuery() {
   const search = computed(() => String(route.query.search || '').trim())
   const categories = computed(() => toQueryArray(route.query.category))
   const brands = computed(() => toQueryArray(route.query.brand))
+
+  const minPrice = computed(() => {
+    const n = Number(route.query.minPrice)
+    return Number.isFinite(n) ? n : DEFAULT_MIN_PRICE
+  })
 
   const maxPrice = computed(() => {
     const n = Number(route.query.maxPrice)
@@ -41,6 +47,7 @@ export function useListingQuery() {
   const hasExtraFilters = computed(
     () =>
       brands.value.length > 0 ||
+      minPrice.value > DEFAULT_MIN_PRICE ||
       maxPrice.value < DEFAULT_MAX_PRICE ||
       minRating.value != null ||
       inStockOnly.value
@@ -57,6 +64,7 @@ export function useListingQuery() {
     search: search.value,
     categories: categories.value,
     brands: brands.value,
+    minPrice: minPrice.value,
     maxPrice: maxPrice.value,
     minRating: minRating.value,
     inStockOnly: inStockOnly.value,
@@ -79,6 +87,9 @@ export function useListingQuery() {
       }
     }
 
+    if (Number(query.minPrice) === DEFAULT_MIN_PRICE) {
+      delete query.minPrice
+    }
     if (Number(query.maxPrice) === DEFAULT_MAX_PRICE) {
       delete query.maxPrice
     }
@@ -102,8 +113,17 @@ export function useListingQuery() {
     patchQuery({ brand: next })
   }
 
-  function setMaxPrice(value) {
-    patchQuery({ maxPrice: value })
+  function setPriceRange(min, max) {
+    let nextMin = Number(min)
+    let nextMax = Number(max)
+    if (!Number.isFinite(nextMin)) nextMin = DEFAULT_MIN_PRICE
+    if (!Number.isFinite(nextMax)) nextMax = DEFAULT_MAX_PRICE
+    if (nextMin > nextMax) {
+      const swap = nextMin
+      nextMin = nextMax
+      nextMax = swap
+    }
+    patchQuery({ minPrice: nextMin, maxPrice: nextMax })
   }
 
   function toggleRating(stars) {
@@ -122,6 +142,7 @@ export function useListingQuery() {
     patchQuery({
       category: null,
       brand: null,
+      minPrice: null,
       maxPrice: null,
       minRating: null,
       inStock: null,
@@ -141,6 +162,7 @@ export function useListingQuery() {
     search,
     categories,
     brands,
+    minPrice,
     maxPrice,
     minRating,
     inStockOnly,
@@ -153,7 +175,7 @@ export function useListingQuery() {
     patchQuery,
     toggleCategory,
     toggleBrand,
-    setMaxPrice,
+    setPriceRange,
     toggleRating,
     toggleInStock,
     clearFilters,

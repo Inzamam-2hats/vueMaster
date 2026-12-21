@@ -35,16 +35,17 @@
     imageBroken.value = true
   }
 
+  // API price = sale price. Old price from discount %. Show API % as-is.
   const oldPrice = computed(() => {
     const discount = props.product.discountPercentage || 0
     if (discount <= 0) return null
-    return Math.round(props.product.price / (1 - discount / 100))
+    return (props.product.price / (1 - discount / 100)).toFixed(2)
   })
 
   const discountLabel = computed(() => {
     const discount = props.product.discountPercentage
     if (!discount || discount <= 0) return null
-    return Math.round(discount) + '% off'
+    return discount.toFixed(2) + '% off'
   })
 
   const hasRating = computed(() => {
@@ -52,7 +53,14 @@
     return typeof r === 'number' && !Number.isNaN(r)
   })
 
+  // Display rounded to nearest 0.5 (e.g. 4, 4.5, 5)
+  const ratingLabel = computed(() => {
+    if (!hasRating.value) return ''
+    return Math.round(props.product.rating * 2) / 2
+  })
+
   const starClass = (starNumber) => {
+    // Same rounding as the rating filter buckets
     return starNumber <= Math.round(props.product.rating) ? '' : 'empty'
   }
 </script>
@@ -80,14 +88,14 @@
       </div>
 
       <div v-if="hasRating" class="rating-row">
-        <span class="stars-row" :aria-label="product.rating + ' stars'">
+        <span class="stars-row" :aria-label="ratingLabel + ' stars'">
           <span :class="starClass(1)">★</span>
           <span :class="starClass(2)">★</span>
           <span :class="starClass(3)">★</span>
           <span :class="starClass(4)">★</span>
           <span :class="starClass(5)">★</span>
         </span>
-        <span class="rating-value">{{ product.rating }}</span>
+        <span class="rating-value">{{ ratingLabel }}</span>
       </div>
 
       <div class="card-actions">

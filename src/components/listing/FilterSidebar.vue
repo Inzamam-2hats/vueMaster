@@ -10,12 +10,13 @@
   const {
     categories,
     brands,
+    minPrice,
     maxPrice,
     minRating,
     inStockOnly,
     toggleCategory,
     toggleBrand,
-    setMaxPrice,
+    setPriceRange,
     toggleRating,
     toggleInStock,
   } = useListingQuery()
@@ -39,7 +40,11 @@
 
     <p v-if="facetsLoading" class="facets-loading">Loading filters…</p>
 
-    <PriceFilter :model-value="maxPrice" @update:model-value="setMaxPrice" />
+    <PriceFilter
+      :min="minPrice"
+      :max="maxPrice"
+      @change="({ min, max }) => setPriceRange(min, max)"
+    />
 
     <FilterCheckboxGroup
       title="Category"
