@@ -5,10 +5,6 @@
   })
 
   const emit = defineEmits(['update:modelValue'])
-
-  function onToggle(stars) {
-    emit('update:modelValue', stars)
-  }
 </script>
 
 <template>
@@ -18,11 +14,13 @@
       <li v-for="item in options" :key="item.stars">
         <label>
           <input
-            type="checkbox"
+            type="radio"
+            name="listing-min-rating"
+            :value="item.stars"
             :checked="modelValue === item.stars"
-            @change="onToggle(item.stars)"
+            @change="emit('update:modelValue', item.stars)"
           />
-          <span class="stars-row" :aria-label="`${item.stars} stars and up`">
+          <span class="stars-row" :aria-label="`${item.stars} stars`">
             <span
               v-for="n in 5"
               :key="n"
@@ -35,3 +33,16 @@
     </ul>
   </section>
 </template>
+
+<style scoped>
+  .stars-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    color: #fbbf24;
+  }
+
+  .stars-row .empty {
+    color: #d1d5db;
+  }
+</style>
