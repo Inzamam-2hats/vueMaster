@@ -2,19 +2,21 @@
   Price range: one dual slider + Min / Max number boxes.
   Emits { min, max } when the user finishes a change.
 -->
-<script setup>
+<script setup lang="ts">
   import { ref, computed, watch } from 'vue'
   import {
     DEFAULT_MIN_PRICE,
     DEFAULT_MAX_PRICE,
-  } from '@/data/listing.js'
+  } from '@/data/listing'
 
-  const props = defineProps({
-    min: { type: Number, required: true },
-    max: { type: Number, required: true },
-  })
+  const props = defineProps<{
+    min: number
+    max: number
+  }>()
 
-  const emit = defineEmits(['change'])
+  const emit = defineEmits<{
+    (e: 'change', range: { min: number; max: number }): void
+  }>()
 
   // Local values while dragging / typing (URL updates on commit)
   const draftMin = ref(props.min)

@@ -1,5 +1,39 @@
+/** Shape of a product returned by DummyJSON. */
+export interface Product {
+  id: number
+  title: string
+  category: string
+  brand?: string
+  price: number
+  discountPercentage?: number
+  rating: number
+  stock: number
+  thumbnail?: string
+  images?: string[]
+}
+
+/** Active filter values from the URL. */
+export interface ProductFilters {
+  search?: string
+  categories?: string[]
+  brands?: string[]
+  minPrice?: number
+  maxPrice: number
+  minRating?: number | null
+  inStockOnly?: boolean
+}
+
+/** Filter group name that can be skipped when computing facet counts. */
+export type FilterGroup =
+  | 'search'
+  | 'category'
+  | 'brand'
+  | 'price'
+  | 'rating'
+  | 'stock'
+
 /** Same rule as ProductCard stars: 4.5 → 5, 4.4 → 4 */
-export function roundedRating(rating) {
+export function roundedRating(rating: number | string | null | undefined): number {
   return Math.round(Number(rating) || 0)
 }
 
@@ -8,7 +42,11 @@ export function roundedRating(rating) {
  * OR within category/brand · AND across groups.
  * excludeGroup = skip that filter (used for facet counts).
  */
-export function matchesProduct(product, filters, excludeGroup = null) {
+export function matchesProduct(
+  product: Product,
+  filters: ProductFilters,
+  excludeGroup: FilterGroup | null = null
+): boolean {
   const {
     search = '',
     categories = [],
@@ -36,7 +74,7 @@ export function matchesProduct(product, filters, excludeGroup = null) {
   if (
     excludeGroup !== 'brand' &&
     brands.length &&
-    !brands.includes(product.brand)
+    (!product.brand || !brands.includes(product.brand))
   ) {
     return false
   }

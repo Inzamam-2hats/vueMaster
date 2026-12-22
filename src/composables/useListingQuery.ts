@@ -4,7 +4,11 @@ import {
   DEFAULT_MIN_PRICE,
   DEFAULT_MAX_PRICE,
   toQueryArray,
-} from '@/data/listing.js'
+} from '@/data/listing'
+import type { ProductFilters } from '@/utils/productFilters'
+
+/** Values for patchQuery(). null / undefined / '' means "remove this key". */
+type QueryPatch = Record<string, string | number | string[] | null | undefined>
 
 /**
  * Read/write listing filters from the URL (source of truth).
@@ -27,7 +31,7 @@ export function useListingQuery() {
     return Number.isFinite(n) ? n : DEFAULT_MAX_PRICE
   })
 
-  const minRating = computed(() => {
+  const minRating = computed<number | null>(() => {
     const n = Number(route.query.minRating)
     return Number.isFinite(n) ? n : null
   })
@@ -35,7 +39,7 @@ export function useListingQuery() {
   const inStockOnly = computed(() => route.query.inStock === '1')
 
   const sortBy = computed(() => String(route.query.sortBy || '').trim())
-  const order = computed(() =>
+  const order = computed<'asc' | 'desc'>(() =>
     String(route.query.order || 'asc').toLowerCase() === 'desc' ? 'desc' : 'asc'
   )
 
@@ -60,7 +64,7 @@ export function useListingQuery() {
       hasExtraFilters.value
   )
 
-  const filterState = computed(() => ({
+  const filterState = computed<ProductFilters>(() => ({
     search: search.value,
     categories: categories.value,
     brands: brands.value,
@@ -71,7 +75,7 @@ export function useListingQuery() {
   }))
 
   /** Merge patch into URL query; clears page. Removes empty keys. */
-  function patchQuery(patch) {
+  function patchQuery(patch: QueryPatch) {
     const query = { ...route.query }
     delete query.page
 
@@ -83,7 +87,7 @@ export function useListingQuery() {
       ) {
         delete query[key]
       } else {
-        query[key] = value
+        query[key] = Array.isArray(value) ? value : String(value)
       }
     }
 
@@ -97,7 +101,7 @@ export function useListingQuery() {
     router.push({ query })
   }
 
-  function toggleCategory(slug) {
+  function toggleCategory(slug: string) {
     const current = categories.value
     const next = current.includes(slug)
       ? current.filter((c) => c !== slug)
@@ -105,7 +109,7 @@ export function useListingQuery() {
     patchQuery({ category: next })
   }
 
-  function toggleBrand(name) {
+  function toggleBrand(name: string) {
     const current = brands.value
     const next = current.includes(name)
       ? current.filter((b) => b !== name)
@@ -113,7 +117,7 @@ export function useListingQuery() {
     patchQuery({ brand: next })
   }
 
-  function setPriceRange(min, max) {
+  function setPriceRange(min: number, max: number) {
     let nextMin = Number(min)
     let nextMax = Number(max)
     if (!Number.isFinite(nextMin)) nextMin = DEFAULT_MIN_PRICE
@@ -126,7 +130,7 @@ export function useListingQuery() {
     patchQuery({ minPrice: nextMin, maxPrice: nextMax })
   }
 
-  function toggleRating(stars) {
+  function toggleRating(stars: number) {
     patchQuery({
       minRating: minRating.value === stars ? null : stars,
     })
@@ -149,7 +153,7 @@ export function useListingQuery() {
     })
   }
 
-  function setPage(page) {
+  function setPage(page: number) {
     router.push({
       query: {
         ...route.query,

@@ -5,8 +5,8 @@
     DEFAULT_MIN_PRICE,
     DEFAULT_MAX_PRICE,
     formatCategoryLabel,
-  } from '@/data/listing.js'
-  import { useListingQuery } from '@/composables/useListingQuery.js'
+  } from '@/data/listing'
+  import { useListingQuery } from '@/composables/useListingQuery'
 
   const {
     categories,

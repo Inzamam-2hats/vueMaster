@@ -1,15 +1,16 @@
 import { ref, computed, onMounted } from 'vue'
-import { fetchProducts } from '@/services/productService.js'
-import { formatCategoryLabel } from '@/data/listing.js'
-import { matchesProduct, roundedRating } from '@/utils/productFilters.js'
-import { useListingQuery } from '@/composables/useListingQuery.js'
+import { fetchProducts } from '@/services/productService'
+import { formatCategoryLabel } from '@/data/listing'
+import { matchesProduct, roundedRating } from '@/utils/productFilters'
+import type { FilterGroup, Product } from '@/utils/productFilters'
+import { useListingQuery } from '@/composables/useListingQuery'
 
-const catalog = ref([])
+const catalog = ref<Product[]>([])
 const loaded = ref(false)
 const loading = ref(false)
-let loadPromise = null
+let loadPromise: Promise<Product[]> | null = null
 
-async function ensureCatalog() {
+async function ensureCatalog(): Promise<Product[]> {
   if (loaded.value) return catalog.value
   if (loadPromise) return loadPromise
 
@@ -40,14 +41,14 @@ export function useFilterFacets() {
     })
   })
 
-  function pool(excludeGroup) {
+  function pool(excludeGroup: FilterGroup) {
     return catalog.value.filter((product) =>
       matchesProduct(product, filterState.value, excludeGroup)
     )
   }
 
   const categoryOptions = computed(() => {
-    const counts = {}
+    const counts: Record<string, number> = {}
     for (const product of pool('category')) {
       const slug = product.category
       if (!slug) continue
@@ -63,7 +64,7 @@ export function useFilterFacets() {
   })
 
   const brandOptions = computed(() => {
-    const counts = {}
+    const counts: Record<string, number> = {}
     for (const product of pool('brand')) {
       const name = product.brand
       if (!name) continue

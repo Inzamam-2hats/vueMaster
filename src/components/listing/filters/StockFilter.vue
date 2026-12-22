@@ -1,9 +1,14 @@
-<script setup>
-  defineProps({
-    modelValue: { type: Boolean, default: false },
-  })
+<script setup lang="ts">
+  withDefaults(
+    defineProps<{
+      modelValue?: boolean
+    }>(),
+    { modelValue: false }
+  )
 
-  const emit = defineEmits(['update:modelValue'])
+  const emit = defineEmits<{
+    (e: 'update:modelValue', value: boolean): void
+  }>()
 </script>
 
 <template>

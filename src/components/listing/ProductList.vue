@@ -5,7 +5,7 @@
   import ProductSkeleton from '@/components/listing/ProductSkeleton.vue'
   import SortDropdown from '@/components/listing/SortDropdown.vue'
   import ActiveFilterChips from '@/components/listing/ActiveFilterChips.vue'
-  import { useProductList } from '@/composables/useProductList.js'
+  import { useProductList } from '@/composables/useProductList'
 
   const emit = defineEmits(['add-to-cart'])
 
