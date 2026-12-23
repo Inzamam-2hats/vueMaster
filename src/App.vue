@@ -1,11 +1,11 @@
-<script setup>
+<script setup lang="ts">
   import { ref } from 'vue'
   import AppHeader from '@/components/layout/AppHeader.vue'
   import AppFooter from '@/components/layout/AppFooter.vue'
 
-  const cart = ref([])
+  const cart = ref<number[]>([])
 
-  const addToCart = (id) => {
+  const addToCart = (id: number) => {
     cart.value.push(id)
   }
 </script>

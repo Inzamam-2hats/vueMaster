@@ -1,8 +1,11 @@
 <!-- Placeholder cards while products load -->
-<script setup>
-  defineProps({
-    count: { type: Number, default: 12 },
-  })
+<script setup lang="ts">
+  withDefaults(
+    defineProps<{
+      count?: number
+    }>(),
+    { count: 12 }
+  )
 </script>
 
 <template>

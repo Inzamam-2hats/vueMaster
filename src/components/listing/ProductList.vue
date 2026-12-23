@@ -1,5 +1,5 @@
 <!-- Product grid UI — logic lives in useProductList. -->
-<script setup>
+<script setup lang="ts">
   import ProductCard from '@/components/product/ProductCard.vue'
   import ProductPagination from '@/components/listing/ProductPagination.vue'
   import ProductSkeleton from '@/components/listing/ProductSkeleton.vue'
@@ -7,7 +7,9 @@
   import ActiveFilterChips from '@/components/listing/ActiveFilterChips.vue'
   import { useProductList } from '@/composables/useProductList'
 
-  const emit = defineEmits(['add-to-cart'])
+  const emit = defineEmits<{
+    (e: 'add-to-cart', id: number): void
+  }>()
 
   const {
     pageSize,

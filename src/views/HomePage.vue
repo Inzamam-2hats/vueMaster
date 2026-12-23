@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
     import HomeSlider from '@/components/home/HomeSlider.vue'
 </script>
 

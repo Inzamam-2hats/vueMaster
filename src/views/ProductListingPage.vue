@@ -1,11 +1,13 @@
 <!--
   Listing page — filters (URL) + chips + product list + sort/pagination.
 -->
-<script setup>
+<script setup lang="ts">
   import FilterSidebar from '@/components/listing/FilterSidebar.vue'
   import ProductList from '@/components/listing/ProductList.vue'
 
-  const emit = defineEmits(['add-to-cart'])
+  const emit = defineEmits<{
+    (e: 'add-to-cart', id: number): void
+  }>()
 </script>
 
 <template>

@@ -2,16 +2,16 @@
   Header — Logo | Shop | Search (URL ?search=) | Cart
   Step A1: search only updates the URL (API wired in A2).
 -->
-<script setup>
+<script setup lang="ts">
   import { ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
-  defineProps({
-    cart: {
-      type: Number,
-      default: 0,
-    },
-  })
+  withDefaults(
+    defineProps<{
+      cart?: number
+    }>(),
+    { cart: 0 }
+  )
 
   const route = useRoute()
   const router = useRouter()
@@ -19,7 +19,7 @@
   // What the user sees/types (local). Synced FROM the URL on load / back-forward.
   const searchInput = ref(String(route.query.search || ''))
 
-  let debounceTimer = null
+  let debounceTimer: ReturnType<typeof setTimeout> | undefined
 
   // When URL search changes (refresh, back, forward, clear link), update the input
   watch(
@@ -32,7 +32,7 @@
     }
   )
 
-  function writeSearchToUrl(raw) {
+  function writeSearchToUrl(raw: string) {
     const value = raw.trim()
     const query = { ...route.query }
 
@@ -53,8 +53,8 @@
     })
   }
 
-  function onSearchInput(event) {
-    const value = event.target.value
+  function onSearchInput(event: Event) {
+    const value = (event.target as HTMLInputElement).value
     searchInput.value = value
 
     clearTimeout(debounceTimer)

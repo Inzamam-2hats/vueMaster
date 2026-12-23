@@ -3,10 +3,15 @@
   3 parts only: Brand | Links (v-for) | Copyright
   Match this with the footer in shop-listing.html
 -->
-<script setup>
+<script setup lang="ts">
   import { ref } from 'vue'
 
-  const links = ref([
+  interface FooterLink {
+    name: string
+    href: string
+  }
+
+  const links = ref<FooterLink[]>([
     { name: 'About', href: '#' },
     { name: 'Contact', href: '#' },
     { name: 'Help', href: '#' },

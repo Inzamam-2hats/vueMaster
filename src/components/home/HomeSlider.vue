@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
   import { Swiper, SwiperSlide } from 'swiper/vue'
   import { Navigation, Pagination, Autoplay, EffectFade } from 'swiper/modules'
   import 'swiper/css'
@@ -10,9 +10,17 @@
   import newArrivalsImg from '@/assets/images/slider/new-arrivals.jpg'
   import freeShippingImg from '@/assets/images/slider/free-shipping.jpg'
 
+  interface Slide {
+    id: number
+    image: string
+    title: string
+    description: string
+    cta: string
+  }
+
   const modules = [Navigation, Pagination, Autoplay, EffectFade]
 
-  const slides = [
+  const slides: Slide[] = [
     {
       id: 1,
       image: summerSaleImg,

@@ -1,5 +1,5 @@
 <!-- Active filter chips — remove one or Clear All (keeps search + sort). -->
-<script setup>
+<script setup lang="ts">
   import { computed } from 'vue'
   import {
     DEFAULT_MIN_PRICE,
@@ -7,6 +7,12 @@
     formatCategoryLabel,
   } from '@/data/listing'
   import { useListingQuery } from '@/composables/useListingQuery'
+
+  interface FilterChip {
+    key: string
+    label: string
+    remove: () => void
+  }
 
   const {
     categories,
@@ -23,8 +29,8 @@
     clearFilters,
   } = useListingQuery()
 
-  const chips = computed(() => {
-    const list = []
+  const chips = computed<FilterChip[]>(() => {
+    const list: FilterChip[] = []
 
     for (const slug of categories.value) {
       list.push({
@@ -53,11 +59,12 @@
       })
     }
 
-    if (minRating.value != null) {
+    const stars = minRating.value
+    if (stars != null) {
       list.push({
         key: 'minRating',
-        label: `${minRating.value} stars`,
-        remove: () => toggleRating(minRating.value),
+        label: `${stars} stars`,
+        remove: () => toggleRating(stars),
       })
     }
 
