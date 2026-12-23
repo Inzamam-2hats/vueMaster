@@ -1,17 +1,17 @@
 <!--
   One product card: image, title, brand (if any), price.
 -->
-<script setup>
+<script setup lang="ts">
   import { computed, ref } from 'vue'
+  import type { Product } from '@/utils/productFilters'
 
-  const props = defineProps({
-    product: {
-      type: Object,
-      required: true,
-    },
-  })
+  const props = defineProps<{
+    product: Product
+  }>()
 
-  const emit = defineEmits(['add-to-cart'])
+  const emit = defineEmits<{
+    (e: 'add-to-cart', id: number): void
+  }>()
 
   // Simple gray placeholder when image is missing or fails to load
   const FALLBACK_IMAGE =
@@ -59,7 +59,7 @@
     return Math.round(props.product.rating * 2) / 2
   })
 
-  const starClass = (starNumber) => {
+  const starClass = (starNumber: number): string => {
     // Same rounding as the rating filter buckets
     return starNumber <= Math.round(props.product.rating) ? '' : 'empty'
   }

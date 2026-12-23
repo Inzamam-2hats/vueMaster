@@ -1,15 +1,30 @@
 <!-- Reusable checkbox list with count + See more -->
-<script setup>
+<script setup lang="ts">
   import { ref, computed } from 'vue'
 
-  const props = defineProps({
-    title: { type: String, required: true },
-    options: { type: Array, default: () => [] },
-    selected: { type: Array, default: () => [] },
-    limit: { type: Number, default: 5 },
-  })
+  interface CheckboxOption {
+    id: string
+    label: string
+    count: number
+  }
 
-  const emit = defineEmits(['toggle'])
+  const props = withDefaults(
+    defineProps<{
+      title: string
+      options?: CheckboxOption[]
+      selected?: string[]
+      limit?: number
+    }>(),
+    {
+      options: () => [],
+      selected: () => [],
+      limit: 5,
+    }
+  )
+
+  const emit = defineEmits<{
+    (e: 'toggle', id: string): void
+  }>()
 
   const expanded = ref(false)
 

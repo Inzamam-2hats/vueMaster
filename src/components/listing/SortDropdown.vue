@@ -2,15 +2,22 @@
   Sort control — writes sortBy + order into the URL (source of truth).
   Featured = no sort params (API default order).
 -->
-<script setup>
+<script setup lang="ts">
   import { computed } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
+
+  interface SortOption {
+    value: string
+    label: string
+    sortBy: string
+    order: 'asc' | 'desc'
+  }
 
   const route = useRoute()
   const router = useRouter()
 
   // value → API mapping
-  const SORT_OPTIONS = [
+  const SORT_OPTIONS: SortOption[] = [
     { value: 'featured', label: 'Featured', sortBy: '', order: 'asc' },
     { value: 'price-asc', label: 'Price: Low to High', sortBy: 'price', order: 'asc' },
     { value: 'price-desc', label: 'Price: High to Low', sortBy: 'price', order: 'desc' },
@@ -49,8 +56,8 @@
     return match?.value || 'featured'
   })
 
-  function onChange(event) {
-    const value = event.target.value
+  function onChange(event: Event) {
+    const value = (event.target as HTMLSelectElement).value
     const opt = SORT_OPTIONS.find((item) => item.value === value) || SORT_OPTIONS[0]
 
     const query = { ...route.query }

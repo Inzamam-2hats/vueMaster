@@ -1,8 +1,9 @@
 import { ref, computed, watch, onUnmounted } from 'vue'
-import { fetchProducts } from '@/services/productService.js'
-import { PAGE_SIZE } from '@/data/listing.js'
-import { matchesProduct } from '@/utils/productFilters.js'
-import { useListingQuery } from '@/composables/useListingQuery.js'
+import { fetchProducts } from '@/services/productService'
+import { PAGE_SIZE } from '@/data/listing'
+import { matchesProduct } from '@/utils/productFilters'
+import type { Product } from '@/utils/productFilters'
+import { useListingQuery } from '@/composables/useListingQuery'
 
 /**
  * Load + filter + paginate products from URL state.
@@ -25,12 +26,12 @@ export function useProductList() {
     setPage,
   } = useListingQuery()
 
-  const products = ref([])
+  const products = ref<Product[]>([])
   const total = ref(0)
   const loading = ref(true)
-  const error = ref(null)
+  const error = ref<string | null>(null)
 
-  let abortController = null
+  let abortController: AbortController | null = null
 
   const skip = computed(() => (currentPage.value - 1) * PAGE_SIZE)
   const totalPages = computed(() =>
@@ -43,12 +44,12 @@ export function useProductList() {
     Math.min(skip.value + PAGE_SIZE, total.value)
   )
 
-  function goToPage(page) {
+  function goToPage(page: number) {
     const next = Math.min(Math.max(1, page), totalPages.value)
     setPage(next)
   }
 
-  async function loadProducts() {
+  async function loadProducts(): Promise<void> {
     if (abortController) abortController.abort()
     const controller = new AbortController()
     abortController = controller
@@ -107,10 +108,11 @@ export function useProductList() {
         goToPage(totalPages.value)
       }
     } catch (err) {
-      if (err?.name === 'AbortError') return
+      // Cancelled requests are expected (user changed filters), not errors
+      if (err instanceof Error && err.name === 'AbortError') return
       products.value = []
       total.value = 0
-      error.value = err?.message || 'Failed to load products'
+      error.value = (err instanceof Error && err.message) || 'Failed to load products'
     } finally {
       if (!controller.signal.aborted) {
         loading.value = false

@@ -1,10 +1,23 @@
-<script setup>
-  defineProps({
-    options: { type: Array, default: () => [] },
-    modelValue: { type: Number, default: null },
-  })
+<script setup lang="ts">
+  interface RatingOption {
+    stars: number
+    count: number
+  }
 
-  const emit = defineEmits(['update:modelValue'])
+  withDefaults(
+    defineProps<{
+      options?: RatingOption[]
+      modelValue?: number | null
+    }>(),
+    {
+      options: () => [],
+      modelValue: null,
+    }
+  )
+
+  const emit = defineEmits<{
+    (e: 'update:modelValue', stars: number): void
+  }>()
 </script>
 
 <template>

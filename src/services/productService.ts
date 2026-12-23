@@ -1,7 +1,26 @@
 // All product API calls go through this file.
 // Docs: https://dummyjson.com/docs/products
 
+import type { Product } from '@/utils/productFilters'
+
 const BASE_URL = 'https://dummyjson.com'
+
+/** Options you can pass to fetchProducts(). All are optional. */
+export interface FetchProductsOptions {
+  search?: string
+  category?: string
+  limit?: number
+  skip?: number
+  sortBy?: string
+  order?: 'asc' | 'desc'
+  signal?: AbortSignal
+}
+
+/** What fetchProducts() returns after the API responds. */
+export interface FetchProductsResult {
+  products: Product[]
+  total: number
+}
 
 /**
  * Load products for the listing.
@@ -10,7 +29,7 @@ const BASE_URL = 'https://dummyjson.com'
  * limit/skip/sortBy/order/signal = pagination, sort, abort
  *
  * Note: DummyJSON supports only ONE category in the API path.
- * Multiple categories are filtered in ProductList after fetch.
+ * Multiple categories are filtered in useProductList after fetch.
  */
 export async function fetchProducts({
   search = '',
@@ -20,7 +39,7 @@ export async function fetchProducts({
   sortBy = '',
   order = 'asc',
   signal,
-} = {}) {
+}: FetchProductsOptions = {}): Promise<FetchProductsResult> {
   const q = search.trim()
   const cat = category.trim()
 
@@ -34,7 +53,7 @@ export async function fetchProducts({
     params.set('order', order === 'desc' ? 'desc' : 'asc')
   }
 
-  let url
+  let url: string
   if (q) {
     params.set('q', q)
     url = `${BASE_URL}/products/search?${params}`
@@ -49,7 +68,7 @@ export async function fetchProducts({
     throw new Error(`Products request failed (${res.status})`)
   }
 
-  const data = await res.json()
+  const data: { products?: Product[]; total?: number } = await res.json()
 
   return {
     products: data.products || [],

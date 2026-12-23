@@ -1,15 +1,21 @@
-<script setup>
+<script setup lang="ts">
   import { computed } from 'vue'
 
-  const props = defineProps({
-    currentPage: { type: Number, required: true },
-    totalPages: { type: Number, required: true },
-    rangeStart: { type: Number, required: true },
-    rangeEnd: { type: Number, required: true },
-    total: { type: Number, required: true },
-  })
+  type PageItem = number | '…'
 
-  const emit = defineEmits(['prev', 'next', 'go-to'])
+  const props = defineProps<{
+    currentPage: number
+    totalPages: number
+    rangeStart: number
+    rangeEnd: number
+    total: number
+  }>()
+
+  const emit = defineEmits<{
+    (e: 'prev'): void
+    (e: 'next'): void
+    (e: 'go-to', page: number): void
+  }>()
 
   /**
    * Build a compact page list, e.g.:
@@ -17,7 +23,7 @@
    * 1 … 4 5 6 … 17
    * 1 … 15 16 17
    */
-  const pageItems = computed(() => {
+  const pageItems = computed<PageItem[]>(() => {
     const total = props.totalPages
     const current = props.currentPage
 
@@ -25,7 +31,7 @@
       return Array.from({ length: total }, (_, i) => i + 1)
     }
 
-    const items = []
+    const items: PageItem[] = []
     const showLeft = current <= 3
     const showRight = current >= total - 2
 

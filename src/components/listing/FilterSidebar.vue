@@ -1,7 +1,7 @@
 <!-- Assembles filter sections; URL sync via useListingQuery. -->
-<script setup>
-  import { useListingQuery } from '@/composables/useListingQuery.js'
-  import { useFilterFacets } from '@/composables/useFilterFacets.js'
+<script setup lang="ts">
+  import { useListingQuery } from '@/composables/useListingQuery'
+  import { useFilterFacets } from '@/composables/useFilterFacets'
   import FilterCheckboxGroup from '@/components/listing/filters/FilterCheckboxGroup.vue'
   import PriceFilter from '@/components/listing/filters/PriceFilter.vue'
   import RatingFilter from '@/components/listing/filters/RatingFilter.vue'
